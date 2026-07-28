@@ -23,6 +23,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/rs/zerolog"
 	"github.com/spf13/cobra"
 	"github.com/tforce-io/tf-golib/opx"
 )
@@ -31,6 +32,13 @@ var majorVersion = 0
 var minorVersion = 0
 var patchVersion = 0
 var gitCommit, gitDate, gitBranch string
+
+// Log error message.
+func logProgramError(logger zerolog.Logger, err error) {
+	if err != nil {
+		logger.Err(err).Msg("Unexpected error has occurred. Program will exit.")
+	}
+}
 
 // Return current version of the application.
 func version() string {
@@ -82,6 +90,8 @@ func Execute() {
 			cmd.Help()
 		},
 	}
+
+	rootCmd.AddCommand(LnCmd())
 
 	if err := rootCmd.Execute(); err != nil {
 		fmt.Println(err)
