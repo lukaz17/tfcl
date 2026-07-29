@@ -33,16 +33,12 @@ type Controller struct {
 // useFS will instruct this function to read configurations and create log file.
 func NewController(useFS bool) *Controller {
 	cfg, err := config.InitKoanf(useFS)
+	logger := config.InitLogger()
 	if err != nil {
-		logger := zerolog.New(zerolog.ConsoleWriter{Out: os.Stdout}).With().Timestamp().Logger()
 		logger.Err(err).Msg("error initializing config")
-		return &Controller{
-			Root:   cfg,
-			Logger: logger,
-		}
+		os.Exit(1)
 	}
 
-	logger := zerolog.New(zerolog.ConsoleWriter{Out: os.Stdout}).With().Timestamp().Logger()
 	return &Controller{
 		Root:   cfg,
 		Logger: logger,
