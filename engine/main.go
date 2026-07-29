@@ -33,13 +33,6 @@ var minorVersion = 0
 var patchVersion = 0
 var gitCommit, gitDate, gitBranch string
 
-// Log error message.
-func logProgramError(logger zerolog.Logger, err error) {
-	if err != nil {
-		logger.Err(err).Msg("Unexpected error has occurred. Program will exit.")
-	}
-}
-
 // Return current version of the application.
 func version() string {
 	originDate := time.Date(2024, time.August, 13, 0, 0, 0, 0, time.UTC)
@@ -67,14 +60,16 @@ func version() string {
 
 // Initialize configurations, loggings for internal modules, and display basic
 // information about this invocation.
-func InitApp() *Controller {
+func InitApp(withPrologue bool) *Controller {
 	cfg := NewController(true)
 
-	fmt.Printf("\nTFcl v%s\nCopyright (C) 2025 T-Force I/O\n\n", version())
-	cfg.Logger.Info().Msg("-----------------")
-	cfg.Logger.Info().Msgf("Config directory %s", cfg.Root.ConfigDir)
-	cfg.Logger.Info().Msgf("Portable mode %t", cfg.Root.IsPortable)
-	cfg.Logger.Info().Msg("-----------------")
+	if withPrologue {
+		fmt.Printf("\nTFcl v%s\nCopyright (C) 2025 T-Force I/O\n\n", version())
+		cfg.Logger.Info().Msg("-----------------")
+		cfg.Logger.Info().Msgf("Config directory %s", cfg.Root.ConfigDir)
+		cfg.Logger.Info().Msgf("Portable mode %t", cfg.Root.IsPortable)
+		cfg.Logger.Info().Msg("-----------------")
+	}
 
 	return cfg
 }
@@ -93,8 +88,15 @@ func Execute() {
 
 	rootCmd.AddCommand(LnCmd())
 
-	if err := rootCmd.Execute(); err != nil {
-		fmt.Println(err)
+	rootCmd.Execute()
+}
+
+// Post process handler.
+func postProcess(logger zerolog.Logger, err error) {
+	if err != nil {
+		if err.Error() != "exit status 1" {
+			logger.Err(err)
+		}
 		os.Exit(1)
 	}
 }

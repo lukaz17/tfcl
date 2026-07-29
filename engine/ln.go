@@ -48,13 +48,6 @@ func (m *LnModule) Execute(source, target string, symbolic, force bool) error {
 		return err
 	}
 
-	m.logger.Info().
-		Bool("force", force).
-		Str("source", source).
-		Bool("symbolic", symbolic).
-		Str("target", target).
-		Msg("Creating link...")
-
 	absSource, err := filepath.Abs(source)
 	if err != nil {
 		return err
@@ -75,13 +68,8 @@ func (m *LnModule) Execute(source, target string, symbolic, force bool) error {
 		return err
 	}
 
-	m.logger.Info().Msg("Created link successfully.")
+	m.logger.Info().Msgf("Created link %s → %s", absSource, absTarget)
 	return nil
-}
-
-// Decorator to log error occurred when calling handlers.
-func (m *LnModule) logError(err error) {
-	logProgramError(m.logger, err)
 }
 
 // Define Cobra Command for LnModule.
@@ -91,10 +79,10 @@ func LnCmd() *cobra.Command {
 		Short: "Create links between files.",
 		Args:  cobra.ExactArgs(2),
 		Run: func(cmd *cobra.Command, args []string) {
-			cfg := InitApp()
+			cfg := InitApp(false)
 			flags := ParseLnFlags(cmd, nil)
 			m := NewLnModule(cfg.Logger, "ln")
-			m.logError(m.Execute(args[0], args[1], flags.Symbolic, flags.Force))
+			postProcess(m.logger, m.Execute(args[0], args[1], flags.Symbolic, flags.Force))
 		},
 	}
 
